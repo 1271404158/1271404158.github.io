@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠爱有佳 - 专业宠物洗护美容服务</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入QRCode生成库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <!-- 引入SweetAlert用于弹窗提示 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+    tailwind.config = {            
+    theme: {                
+      extend: {                    
+      colors: {                        
+      primary: '#165DFF', // 深蓝色作为主色调，传达专业和高级感                        
+      secondary: '#D4AF37', // 金色作为辅助色，增添奢华感                        
+      neutral: '#F5F5F5', // 浅灰色作为中性色                        
+      dark: '#333333' // 深灰色用于文本
+                    },                    
+       fontFamily: {                        
+       sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+            }
+            .modal-backdrop {
+                backdrop-filter: blur(4px);
+            }
+        }
+    </style>
+    <style>
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 导航栏滚动效果 */
+        .navbar-scrolled {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 图片悬停放大效果 */
+        .img-hover-zoom {
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .img-hover-zoom img {
+            transition: transform 0.5s ease;
+        }
+        .img-hover-zoom:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* 图片查看器样式 */
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .image-viewer.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .image-viewer-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        .image-viewer img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+        .image-viewer-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .image-viewer-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+        }
+        .image-viewer-nav button {
+            background-color: rgba(255, 255, 255, 0.3);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .image-viewer-nav button:hover {
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* 表单验证样式 */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        input.error, select.error, textarea.error {
+            border-color: #dc2626 !important;
+        }
+
+        /* 客户评价轮播样式 */
+        .testimonial-carousel {
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+            max-width: 1000px;
+        }
+        .testimonial-track {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .testimonial-slide {
+            min-width: 100%;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+        @media (min-width: 768px) {
+            .testimonial-slide {
+                min-width: 50%;
+            }
+        }
+        @media (min-width: 1024px) {
+            .testimonial-slide {
+                min-width: 33.333%;
+            }
+        }
+        .testimonial-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .testimonial-name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .testimonial-pet {
+            font-size: 14px;
+            color: #666;
+        }
+        .testimonial-rating {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        .testimonial-text {
+            color: #333;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ddd;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .carousel-dot.active {
+            background: #165DFF;
+        }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.8);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+            transition: all 0.3s;
+        }
+        .carousel-btn:hover {
+            background: #fff;
+            transform: translateY(-50%) scale(1.1);
+        }
+        .carousel-prev {
+            left: 10px;
+        }
+        .carousel-next {
+            right: 10px;
+        }
+        .carousel-autoplay {
+            margin-top: 15px;
+            text-align: center;
+            display: none; /* 隐藏自动播放控制区 */
+        }
+        .autoplay-toggle {
+            background: none;
+            border: none;
+            color: #165DFF;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-white">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 py-4">
+        <div class="container mx-auto px-4 md:px-6">
+            <nav class="flex items-center justify-between">
+                <!-- 品牌标志 -->
+                <a href="#" class="flex items-center space-x-2">
+                    <i class="fa fa-paw text-primary text-3xl"></i>
+                    <span class="text-xl font-bold text-primary">宠爱有佳</span>
+                </a>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="font-medium hover:text-primary transition-colors">首页</a>
+                    <a href="#services" class="font-medium hover:text-primary transition-colors">服务项目</a>
+                    <a href="#process" class="font-medium hover:text-primary transition-colors">服务流程</a>
+                    <a href="#gallery" class="font-medium hover:text-primary transition-colors">作品展示</a>
+                    <a href="#pricing" class="font-medium hover:text-primary transition-colors">价格套餐</a>
+                    <a href="#testimonials" class="font-medium hover:text-primary transition-colors">客户评价</a>
+                    <a href="#contact" class="font-medium hover:text-primary transition-colors">联系我们</a>
+                </div>
+                
+                <!-- 预约按钮 -->
+                <a href="#booking" class="hidden md:block bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-full transition-all hover:shadow-lg">
+                    立即预约
+                </a>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="menu-toggle" class="md:hidden text-dark text-2xl">
+                    <i class="fa fa-bars"></i>
+                </button>
+            </nav>
+            
+            <!-- 移动端导航菜单 -->
+            <div id="mobile-menu" class="md:hidden hidden mt-4 bg-white rounded-lg shadow-lg p-4">
+                <div class="flex flex-col space-y-3">
+                    <a href="#home" class="font-medium hover:text-primary transition-colors py-2">首页</a>
+                    <a href="#services" class="font-medium hover:text-primary transition-colors py-2">服务项目</a>
+                    <a href="#process" class="font-medium hover:text-primary transition-colors py-2">服务流程</a>
+                    <a href="#gallery" class="font-medium hover:text-primary transition-colors py-2">作品展示</a>
+                    <a href="#pricing" class="font-medium hover:text-primary transition-colors py-2">价格套餐</a>
+                    <a href="#testimonials" class="font-medium hover:text-primary transition-colors py-2">客户评价</a>
+                    <a href="#contact" class="font-medium hover:text-primary transition-colors py-2">联系我们</a>
+                    <a href="#booking" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-full text-center transition-all">
+                        立即预约
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero区域 -->
+    <section id="home" class="pt-24 md:pt-0 min-h-screen flex items-center relative overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <picture>
+                <source media="(max-width: 600px)" srcset="https://picsum.photos/id/237/600/800">
+                <source media="(max-width: 1024px)" srcset="https://picsum.photos/id/237/1024/768">
+            </picture>
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent"></div>
+        </div>
+        
+        <div class="container mx-auto px-4 md:px-6 py-16 md:py-24 relative z-10">
+            <div class="max-w-2xl">
+                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight text-dark mb-6 text-shadow">
+                    给您的爱宠<br>专业的呵护与美丽
+                </h1>
+                <p class="text-lg md:text-xl mb-8 text-dark/80">
+                    提供专业的宠物美容、洗护、托管和保健服务，让您的爱宠焕发活力，健康快乐。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#services" class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-full text-center font-medium transition-all hover:shadow-lg">
+                        了解服务
+                    </a>
+                    <a href="#booking" class="bg-white hover:bg-gray-100 text-primary border border-primary px-8 py-3 rounded-full text-center font-medium transition-all hover:shadow-lg">
+                        立即预约
+                    </a>
+                </div>
+                
+                <!-- 信任标志 -->
+                <div class="mt-12">
+                    <p class="text-sm text-dark/60 mb-4">受到众多宠物主人的信任</p>
+                    <div class="flex flex-wrap items-center gap-6">
+                        <i class="fa fa-star text-yellow-400 text-2xl"></i>
+                        <i class="fa fa-certificate text-blue-500 text-2xl"></i>
+                        <i class="fa fa-heart text-red-500 text-2xl"></i>
+                        <i class="fa fa-shield text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 装饰元素 -->
+        <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 w-full max-w-3xl">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" class="w-full h-auto">
+                <path fill="#ffffff" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,100L1360,100C1280,100,1120,100,960,100C800,100,640,100,480,100C320,100,160,100,80,100L0,100Z"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 服务项目 -->
+    <section id="services" class="py-20 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 标题 -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">我们的服务项目</h2>
+                <p class="text-dark/70 text-lg">为您的爱宠提供全方位的专业呵护，从美容到健康，一站式服务满足您的所有需求</p>
+            </div>
+            
+            <!-- 服务筛选 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-10">
+                <button class="service-filter active bg-primary text-white px-5 py-2 rounded-full text-sm font-medium" data-filter="all">全部服务</button>
+                <button class="service-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="grooming">宠物美容</button>
+                <button class="service-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="washing">宠物洗护</button>
+                <button class="service-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="boarding">宠物托管</button>
+                <button class="service-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="health">宠物保健</button>
+            </div>
+            
+            <!-- 服务卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 宠物美容 -->
+                <div class="service-card bg-neutral rounded-xl shadow-md overflow-hidden card-hover" data-service-type="grooming">
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-scissors text-primary text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">宠物美容</h3>
+                        <p class="text-dark/70 mb-4">专业美容师提供个性化造型设计，包括剪毛、修甲、造型修剪等服务。</p>
+                        <a href="#booking" class="text-primary font-medium flex items-center">
+                            了解详情 <i class="fa fa-arrow-right ml-2 text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 宠物洗护 -->
+                <div class="service-card bg-neutral rounded-xl shadow-md overflow-hidden card-hover" data-service-type="washing">
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-tint text-primary text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">宠物洗护</h3>
+                        <p class="text-dark/70 mb-4">使用天然无刺激洗护产品，提供洗澡、吹干、梳理、耳道清洁等服务。</p>
+                        <a href="#booking" class="text-primary font-medium flex items-center">
+                            了解详情 <i class="fa fa-arrow-right ml-2 text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 宠物托管 -->
+                <div class="service-card bg-neutral rounded-xl shadow-md overflow-hidden card-hover" data-service-type="boarding">
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-home text-primary text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">宠物托管</h3>
+                        <p class="text-dark/70 mb-4">温馨舒适的托管环境，专业人员照料，让您外出时爱宠也能得到精心照顾。</p>
+                        <a href="#booking" class="text-primary font-medium flex items-center">
+                            了解详情 <i class="fa fa-arrow-right ml-2 text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 宠物保健 -->
+                <div class="service-card bg-neutral rounded-xl shadow-md overflow-hidden card-hover" data-service-type="health">
+                    <div class="p-6">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <i class="fa fa-medkit text-primary text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">宠物保健</h3>
+                        <p class="text-dark/70 mb-4">包括口腔护理、皮肤护理、驱虫、疫苗接种咨询等多项健康保健服务。</p>
+                        <a href="#booking" class="text-primary font-medium flex items-center">
+                            了解详情 <i class="fa fa-arrow-right ml-2 text-sm"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 其他服务 -->
+            <div class="mt-12 bg-primary/5 rounded-xl p-8">
+                <h3 class="text-xl font-bold mb-6 text-center">更多贴心服务</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                    <div class="flex flex-col items-center text-center">
+                        <i class="fa fa-car text-primary text-2xl mb-3"></i>
+                        <p>接送服务</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <i class="fa fa-camera text-primary text-2xl mb-3"></i>
+                        <p>宠物摄影</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <i class="fa fa-paint-brush text-primary text-2xl mb-3"></i>
+                        <p>特殊染色</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <i class="fa fa-paw text-primary text-2xl mb-3"></i>
+                        <p>疫苗接种</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 服务流程 -->
+    <section id="process" class="py-20 bg-neutral">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 标题 -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">我们的服务流程</h2>
+                <p class="text-dark/70 text-lg">标准化的服务流程，确保每一位宠物都能得到专业、细致的呵护</p>
+            </div>
+            
+            <!-- 流程步骤 -->
+            <div class="relative">
+                <!-- 连接线 -->
+                <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-1 bg-primary/30 transform -translate-x-1/2"></div>
+                <div class="space-y-12 md:space-y-0 relative">
+                    <!-- 步骤1 -->
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-5/12 flex flex-col items-end">
+                            <!-- 移动设备上步骤号显示在内容上方 -->
+                            <div class="md:hidden w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg mb-4">1</div>
+                            <div class="text-right mb-6 md:mb-0">
+                                <h3 class="text-xl font-bold mb-2">预约咨询</h3>
+                                <p class="text-dark/70">在线或电话预约，告知宠物种类、年龄、特殊需求等信息，我们为您安排合适的服务时间。</p>
+                            </div>
+                        </div>
+                        <!-- 桌面设备步骤号 -->
+                        <div class="md:w-2/12 flex justify-center hidden md:flex">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg relative z-10">1</div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <div class="img-hover-zoom rounded-lg shadow-md overflow-hidden" onclick="openImageViewer('https://picsum.photos/id/1025/400/300', '预约咨询：在线客服为客户解答疑问')">
+                                <img src="https://picsum.photos/id/1025/400/300" alt="预约咨询：在线客服为客户解答疑问" class="w-full h-48 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤2 -->
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-5/12 flex flex-col items-end">
+                            <!-- 移动设备上步骤号显示在内容上方 -->
+                            <div class="md:hidden w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg mb-4">2</div>
+                            <div class="text-right mb-6 md:mb-0">
+                                <h3 class="text-xl font-bold mb-2">健康检查</h3>
+                                <p class="text-dark/70">宠物到店后，专业人员进行基础健康检查，了解皮肤、毛发状况，确认是否有特殊健康问题。</p>
+                            </div>
+                        </div>
+                        <!-- 桌面设备步骤号 -->
+                        <div class="md:w-2/12 flex justify-center hidden md:flex">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg relative z-10">2</div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <div class="img-hover-zoom rounded-lg shadow-md overflow-hidden" onclick="openImageViewer('https://picsum.photos/id/1062/400/300', '健康检查：专业人员为宠物进行基础健康检查')">
+                                <img src="https://picsum.photos/id/1062/400/300" alt="健康检查：专业人员为宠物进行基础健康检查" class="w-full h-48 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤3 -->
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-5/12 flex flex-col items-end">
+                            <!-- 移动设备上步骤号显示在内容上方 -->
+                            <div class="md:hidden w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg mb-4">3</div>
+                            <div class="text-right mb-6 md:mb-0">
+                                <h3 class="text-xl font-bold mb-2">专业服务</h3>
+                                <p class="text-dark/70">根据预约项目，由经验丰富的美容师提供专业服务，全程关注宠物状态，确保舒适安全。</p>
+                            </div>
+                        </div>
+                        <!-- 桌面设备步骤号 -->
+                        <div class="md:w-2/12 flex justify-center hidden md:flex">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg relative z-10">3</div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <div class="img-hover-zoom rounded-lg shadow-md overflow-hidden" onclick="openImageViewer('https://ts1.tc.mm.bing.net/th/id/R-C.1f30c31ebb8c7d5dbd913e6232b806fb?rik=7cjhARK1of9qDg&riu=http%3a%2f%2fimg.xinmin.cn%2fxmwb%2f2018%2f4%2fNEM1_20180426_C0322732353_A1070496.jpg&ehk=yZ3t%2fIJmkWFJg%2fRpx0L6eY4PuwLXy1Ac0KcWjzYXbXo%3d&risl=&pid=ImgRaw&r=0', '专业服务：美容师为宠物提供专业美容服务')">
+                                <img src="https://ts1.tc.mm.bing.net/th/id/R-C.1f30c31ebb8c7d5dbd913e6232b806fb?rik=7cjhARK1of9qDg&riu=http%3a%2f%2fimg.xinmin.cn%2fxmwb%2f2018%2f4%2fNEM1_20180426_C0322732353_A1070496.jpg&ehk=yZ3t%2fIJmkWFJg%2fRpx0L6eY4PuwLXy1Ac0KcWjzYXbXo%3d&risl=&pid=ImgRaw&r=0" alt="专业服务：美容师为宠物提供专业美容服务" class="w-full h-48 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤4 -->
+                    <div class="md:flex items-center justify-between">
+                        <div class="md:w-5/12 flex flex-col items-end">
+                            <!-- 移动设备上步骤号显示在内容上方 -->
+                            <div class="md:hidden w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg mb-4">4</div>
+                            <div class="text-right mb-6 md:mb-0">
+                                <h3 class="text-xl font-bold mb-2">完成交接</h3>
+                                <p class="text-dark/70">服务完成后，告知宠物主人服务详情和注意事项，提供后续护理建议，完成交接。</p>
+                            </div>
+                        </div>
+                        <!-- 桌面设备步骤号 -->
+                        <div class="md:w-2/12 flex justify-center hidden md:flex">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg relative z-10">4</div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <div class="img-hover-zoom rounded-lg shadow-md overflow-hidden" onclick="openImageViewer('https://picsum.photos/id/1074/400/300', '完成交接：客户接回已完成服务的宠物')">
+                                <img src="https://picsum.photos/id/1074/400/300" alt="完成交接：客户接回已完成服务的宠物" class="w-full h-48 object-cover">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品展示 -->
+    <section id="gallery" class="py-20 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 标题 -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">美容作品展示</h2>
+                <p class="text-dark/70 text-lg">看看我们为可爱的宠物们打造的靓丽造型，每一个都独一无二</p>
+            </div>
+            
+            <!-- 作品筛选 -->
+            <div class="flex flex-wrap justify-center gap-4 mb-10">
+                <button class="gallery-filter active bg-primary text-white px-5 py-2 rounded-full text-sm font-medium" data-filter="all">全部</button>
+                <button class="gallery-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="dog">狗狗美容</button>
+                <button class="gallery-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="cat">猫咪美容</button>
+                <button class="gallery-filter bg-neutral hover:bg-primary/10 px-5 py-2 rounded-full text-sm font-medium transition-colors" data-filter="wash">洗护护理</button>
+            </div>
+            
+            <!-- 作品网格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="dog" onclick="openImageViewer('https://picsum.photos/id/237/600/400', '小狗美容后照片：修剪整齐的毛发让小狗看起来更精神')">
+                    <img src="https://picsum.photos/id/237/600/400" alt="小狗美容后照片：修剪整齐的毛发让小狗看起来更精神" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="cat" onclick="openImageViewer('https://picsum.photos/id/1025/600/400', '小猫洗护后照片：干净整洁的猫咪看起来非常舒适')">
+                    <img src="https://picsum.photos/id/1025/600/400" alt="小猫洗护后照片：干净整洁的猫咪看起来非常舒适" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="dog" onclick="openImageViewer('https://picsum.photos/id/1062/600/400', '泰迪犬造型照片：精心修剪的泰迪犬造型')">
+                    <img src="https://picsum.photos/id/1062/600/400" alt="泰迪犬造型照片：精心修剪的泰迪犬造型" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="wash" onclick="openImageViewer('https://picsum.photos/id/1074/600/400', '金毛犬洗护后照片：洗护后的金毛犬毛发蓬松亮丽')">
+                    <img src="https://picsum.photos/id/1074/600/400" alt="金毛犬洗护后照片：洗护后的金毛犬毛发蓬松亮丽" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="dog" onclick="openImageViewer('https://picsum.photos/id/169/600/400', '贵宾犬美容照片：贵宾犬的精致造型')">
+                    <img src="https://picsum.photos/id/169/600/400" alt="贵宾犬美容照片：贵宾犬的精致造型" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+                <div class="gallery-item img-hover-zoom rounded-xl overflow-hidden shadow-md" data-category="cat" onclick="openImageViewer('https://picsum.photos/id/1084/600/400', '猫咪美容照片：美容后的猫咪显得更加优雅')">
+                    <img src="https://picsum.photos/id/1084/600/400" alt="猫咪美容照片：美容后的猫咪显得更加优雅" class="w-full h-64 object-cover" loading="lazy">
+                </div>
+            </div>
+            
+            <!-- 查看更多按钮 -->
+            <div class="text-center mt-10">
+                <button id="load-more-gallery" class="bg-white border border-primary text-primary hover:bg-primary hover:text-white px-8 py-3 rounded-full font-medium transition-all">
+                    查看更多作品
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 价格套餐 -->
+    <section id="pricing" class="py-20 bg-neutral">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 标题 -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">服务价格套餐</h2>
+                <p class="text-dark/70 text-lg">透明合理的价格体系，为您的爱宠选择最适合的服务方案</p>
+            </div>
+            
+            <!-- 价格卡片 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 基础套餐 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                    <div class="p-8 border-b">
+                        <h3 class="text-xl font-bold mb-2">基础洗护套餐</h3>
+                        <div class="flex items-end mb-4">
+                            <span class="text-4xl font-bold">¥98</span>
+                            <span class="text-dark/60 ml-2 mb-1">起/次</span>
+                        </div>
+                        <p class="text-dark/70">适合定期护理，保持宠物清洁卫生</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>专业洗浴清洁</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>毛发吹干梳理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>指甲修剪打磨</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>耳道清洁护理</span>
+                            </li>
+                            <li class="flex items-start text-dark/40">
+                                <i class="fa fa-times mt-1 mr-3"></i>
+                                <span>毛发修剪造型</span>
+                            </li>
+                            <li class="flex items-start text-dark/40">
+                                <i class="fa fa-times mt-1 mr-3"></i>
+                                <span>口腔护理</span>
+                            </li>
+                        </ul>
+                        
+                        <a href="#booking" class="mt-8 block text-center bg-white border border-primary text-primary hover:bg-primary hover:text-white px-6 py-3 rounded-full font-medium transition-all">
+                            选择此套餐
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 标准套餐 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transform scale-105 relative z-10 border-2 border-primary">
+                    <div class="absolute top-0 right-0 bg-primary text-white text-sm font-bold px-4 py-1">
+                        最受欢迎
+                    </div>
+                    
+                    <div class="p-8 border-b bg-primary/5">
+                        <h3 class="text-xl font-bold mb-2">标准美容套餐</h3>
+                        <div class="flex items-end mb-4">
+                            <span class="text-4xl font-bold">¥198</span>
+                            <span class="text-dark/60 ml-2 mb-1">起/次</span>
+                        </div>
+                        <p class="text-dark/70">包含洗护+基础美容，让宠物焕然一新</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>专业洗浴清洁</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>毛发吹干梳理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>指甲修剪打磨</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>耳道清洁护理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>基础毛发修剪</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>简单口腔护理</span>
+                            </li>
+                        </ul>
+                        
+                        <a href="#booking" class="mt-8 block text-center bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-medium transition-all shadow-md">
+                            选择此套餐
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 豪华套餐 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                    <div class="p-8 border-b">
+                        <h3 class="text-xl font-bold mb-2">豪华呵护套餐</h3>
+                        <div class="flex items-end mb-4">
+                            <span class="text-4xl font-bold">¥298</span>
+                            <span class="text-dark/60 ml-2 mb-1">起/次</span>
+                        </div>
+                        <p class="text-dark/70">全方位呵护，包含高级美容与保健服务</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>高级SPA洗浴</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>定制毛发造型</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>全套指甲护理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>耳道深度清洁</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>口腔全面护理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-primary mt-1 mr-3"></i>
+                                <span>皮肤健康检查</span>
+                            </li>
+                        </ul>
+                        
+                        <a href="#booking" class="mt-8 block text-center bg-white border border-primary text-primary hover:bg-primary hover:text-white px-6 py-3 rounded-full font-medium transition-all">
+                            选择此套餐
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 托管服务价格 -->
+            <div class="mt-16 bg-white rounded-xl shadow-md p-8">
+                <h3 class="text-xl font-bold mb-6 text-center">宠物托管服务价格</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b-2 border-primary/20">
+                                <th class="pb-4">宠物类型</th>
+                                <th class="pb-4">日托管</th>
+                                <th class="pb-4">周托管</th>
+                                <th class="pb-4">月托管</th>
+                                <th class="pb-4">包含服务</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-4 font-medium">小型犬（<10kg）</td>
+                                <td class="py-4">¥88/天</td>
+                                <td class="py-4">¥528/周</td>
+                                <td class="py-4">¥1888/月</td>
+                                <td class="py-4">住宿、喂食、两次遛弯、一次洗浴</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-4 font-medium">中型犬（10-25kg）</td>
+                                <td class="py-4">¥108/天</td>
+                                <td class="py-4">¥628/周</td>
+                                <td class="py-4">¥2288/月</td>
+                                <td class="py-4">住宿、喂食、两次遛弯、一次洗浴</td>
+                            </tr>
+                            <tr class="border-b border-gray-200">
+                                <td class="py-4 font-medium">大型犬（>25kg）</td>
+                                <td class="py-4">¥138/天</td>
+                                <td class="py-4">¥798/周</td>
+                                <td class="py-4">¥2888/月</td>
+                                <td class="py-4">住宿、喂食、两次遛弯、一次洗浴</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 font-medium">猫咪</td>
+                                <td class="py-4">¥68/天</td>
+                                <td class="py-4">¥398/周</td>
+                                <td class="py-4">¥1588/月</td>
+                                <td class="py-4">住宿、喂食、猫砂清理、一次洗浴</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 客户评价轮播 -->
+    <section id="testimonials" class="py-20 bg-white">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- 标题 -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-4">客户真实评价</h2>
+                <p class="text-dark/70 text-lg">听听宠物主人们对我们服务的真实反馈</p>
+            </div>
+            
+            <!-- 评价轮播 -->
+            <div class="testimonial-carousel">
+                <button class="carousel-btn carousel-prev">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+                
+                <div class="testimonial-track">
+                    <!-- 评价1 -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <img src="https://picsum.photos/id/64/100/100" alt="李女士头像" class="testimonial-avatar">
+                                <div>
+                                    <div class="testimonial-name">李女士</div>
+                                    <div class="testimonial-pet">泰迪犬 "豆豆" 的主人</div>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">"每次带豆豆来做美容都特别满意，美容师非常有耐心，豆豆也很享受整个过程。剪出来的造型很可爱，朋友们都问在哪里做的。"</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 评价2 -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <img src="https://picsum.photos/id/91/100/100" alt="张先生头像" class="testimonial-avatar">
+                                <div>
+                                    <div class="testimonial-name">张先生</div>
+                                    <div class="testimonial-pet">金毛犬 "阳阳" 的主人</div>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-half-o"></i>
+                            </div>
+                            <p class="testimonial-text">"阳阳体型比较大，在家洗澡很麻烦。这里的洗护服务非常专业，洗得很干净，吹干也很彻底。工作人员对狗狗很有爱心，值得信赖。"</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 评价3 -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <img src="https://picsum.photos/id/26/100/100" alt="王女士头像" class="testimonial-avatar">
+                                <div>
+                                    <div class="testimonial-name">王女士</div>
+                                    <div class="testimonial-pet">布偶猫 "咪咪" 的主人</div>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">"咪咪很怕生人，但这里的美容师很有办法让它放松。托管服务也很好，上次出差把咪咪放在这里一周，回来时状态非常好，一点都不像是离开了家。"</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 评价4 -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <img src="https://picsum.photos/id/65/100/100" alt="赵先生头像" class="testimonial-avatar">
+                                <div>
+                                    <div class="testimonial-name">赵先生</div>
+                                    <div class="testimonial-pet">柯基犬 "短短" 的主人</div>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-o"></i>
+                            </div>
+                            <p class="testimonial-text">"价格合理，服务专业，每次都是提前预约好时间，到店不用等。特别喜欢他们家的接送服务，对于我这种没时间的上班族来说太方便了。"</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 评价5 -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-header">
+                                <img src="https://picsum.photos/id/62/100/100" alt="陈女士头像" class="testimonial-avatar">
+                                <div>
+                                    <div class="testimonial-name">陈女士</div>
+                                    <div class="testimonial-pet">英短猫 "灰灰" 的主人</div>
+                                </div>
+                            </div>
+                            <div class="testimonial-rating">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                            </div>
+                            <p class="testimonial-text">"灰灰每年都会在这里做几次美容，店员们都认识它了，每次去都特别亲切。美容后的灰灰毛发顺滑，看起来精神多了，非常满意！"</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="carousel-btn carousel-next">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+                
+                <div class="carousel-nav">
+                    <button class="carousel-dot active" data-index="0"></button>
+                    <button class="carousel-dot" data-index="1"></button>
+                    <button class="carousel-dot" data-index="2"></button>
+                </div>
+                
+                <!-- 已隐藏自动播放控制区 -->
+                <div class="carousel-autoplay">
+                    <button class="autoplay-toggle" id="autoplayToggle">
+                        <i class="fa fa-play" id="autoplayIcon"></i>
+                        <span id="autoplayText"></span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 已删除分享您的体验按钮 -->
+        </div>
+    </section>
+
+    <!-- 预约表单 -->
+    <section id="booking" class="py-20 bg-primary/5">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- 左侧图片 -->
+                <div>
+                    <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold mb-6">立即预约服务</h2>
+                    <p class="text-dark/70 text-lg mb-8">填写下方表单预约您需要的服务，我们的客服会尽快与您联系确认详情。您也可以直接拨打我们的服务热线进行预约。</p>
+                    
+                    <div class="space-y-6 mb-8">
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                <i class="fa fa-phone text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">服务热线</h4>
+                                <p class="text-dark/70">18231076223</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                <i class="fa fa-clock-o text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">营业时间</h4>
+                                <p class="text-dark/70">周一至周日 9:00-20:00</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                <i class="fa fa-map-marker text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold mb-1">门店地址</h4>
+                                <p class="text-dark/70">邯郸市丛台区滏河大街天鸿广场宠爱有佳</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="img-hover-zoom rounded-xl shadow-md overflow-hidden" onclick="openImageViewer('https://picsum.photos/id/1025/600/400', '宠物美容服务环境展示')">
+                        <img src="https://picsum.photos/id/1025/600/400" alt="宠物美容服务环境展示" class="w-full h-auto">
+                    </div>
+                </div>
+                
+               <!-- 右侧表单 -->
+<div>
+    <div class="bg-white rounded-xl shadow-lg p-8">
+        <h3 class="text-xl font-bold mb-6">预约信息</h3>
+        <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer><script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        danger: '#EF4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .form-input {
+                @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition duration-200;
+            }
+            .form-label {
+                @apply block text-gray-700 mb-1 text-sm font-medium;
+            }
+            .error-message {
+                @apply text-danger text-xs mt-1 hidden;
+            }
+            .error {
+                @apply border-danger focus:ring-danger/50 focus:border-danger;
+            }
+            .btn-primary {
+                @apply bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-lg transition duration-200 shadow-md hover:shadow-lg;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-3xl">
+        <header class="text-center mb-8">
+            <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-gray-800 mb-2">在线预约系统</h1>
+            <p class="text-gray-600">填写下方表单完成预约，我们会及时与您联系</p>
+        </header>
+        
+        <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-8">
+            <form id="bookingForm" class="space-y-5">
+                <!-- 表单内容保持不变 -->
+                <div class="grid md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="name" class="form-label">您的姓名 <span class="text-danger">*</span></label>
+                        
+                        <input type="text" id="name" class="form-input" placeholder="请输入您的姓名" required>
+                        <div class="error-message">请输入您的姓名</div>
+                    </div>
+                    
+                    <div>
+                        <label for="phone" class="form-label">联系电话 <span class="text-danger">*</span></label>
+                        <input type="tel" id="phone" class="form-input" placeholder="请输入您的手机号码（支持+86、空格或-分隔）" required>
+                        <div class="error-message">请输入有效的手机号码（11位数字）</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="email" class="form-label">电子邮箱</label></label>
+                    <input type="email" id="email" class="form-input" placeholder="请输入您的邮箱地址（选填）">
+                    <div class="error-message">请输入有效的邮箱地址</div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="serviceType" class="form-label">预约服务 <span class="text-danger">*</span></label>
+                        <select id="serviceType" class="form-input" required>
+                            <option value="">请选择服务类型</option>
+                            <option value="consult">宠物美容</option>
+                            <option value="repair">宠物洗护</option>
+                            <option value="training">宠物托管</option>
+                            <option value="other">其他服务</option>
+                        </select>
+                        <div class="error-message">请选择预约服务类型</div>
+                    </div>
+                    
+                    <div>
+                        <label for="bookingDate" class="form-label">预约日期 <span class="text-danger">*</span></label>
+                        <input type="date" id="bookingDate" class="form-input" required>
+                        <div class="error-message">请选择预约日期</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="message" class="form-label">备注信息</label>
+                    <textarea id="message" rows="3" class="form-input" placeholder="请输入您的特殊需求或其他说明（选填）"></textarea>
+                </div>
+                
+                <div class="pt-2">
+                    <button type="submit" class="btn-primary w-full md:w-auto flex items-center justify-center">
+                        <i class="fa fa-calendar-check-o mr-2"></i> 提交预约
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 调试信息区域 - 已隐藏 -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8 hidden" id="debugInfo" style="display: none !important;">
+            <h3 class="text-lg font-semibold mb-3 text-gray-800">通知调试信息</h3>
+            <pre class="bg-gray-100 p-3 rounded-lg text-sm overflow-x-auto" id="debugLog"></pre>
+        </div>
+        
+        <footer class="text-center text-gray-500 text-sm">
+            <p>© 2023 在线预约系统 - 保护您的隐私，所有信息仅用于预约沟通</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 缓存DOM元素引用
+            const bookingForm = document.getElementById('bookingForm');
+            const nameInput = document.getElementById('name');
+            const phoneInput = document.getElementById('phone');
+            const emailInput = document.getElementById('email');
+            const serviceTypeSelect = document.getElementById('serviceType');
+            const bookingDateInput = document.getElementById('bookingDate');
+            const debugInfo = document.getElementById('debugInfo');
+            const debugLog = document.getElementById('debugLog');
+            
+            // 预编译正则表达式
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            // 新增：SendKey格式验证（以SCT开头的34位字符串）
+            const sendKeyRegex = /^SCT[0-9A-Za-z]{31}$/;
+            
+            // 显示调试信息的函数已修改为不显示
+            function logDebug(message) {
+                // 不执行任何操作，确保调试信息不会显示
+                return;
+            }
+            
+            // 验证函数（保持不变）
+            const validators = {
+                name: () => {
+                    const error = nameInput.nextElementSibling;
+                    if (nameInput.value.trim() === '') {
+                        nameInput.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    nameInput.classList.remove('error');
+                    error.classList.add('hidden');
+                    return true;
+                },
+                phone: () => {
+                    const error = phoneInput.nextElementSibling;
+                    const cleanedPhone = phoneInput.value
+                        .replace(/^\+86/, '')
+                        .replace(/[\s\-]/g, '')
+                        .trim();
+                    
+                    if (!phoneRegex.test(cleanedPhone)) {
+                        phoneInput.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    phoneInput.classList.remove('error');
+                    error.classList.add('hidden');
+                    return true;
+                },
+                email: () => {
+                    const error = emailInput.nextElementSibling;
+                    if (emailInput.value.trim() === '') {
+                        emailInput.classList.remove('error');
+                        error.classList.add('hidden');
+                        return true;
+                    }
+                    if (!emailRegex.test(emailInput.value.trim())) {
+                        emailInput.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    emailInput.classList.remove('error');
+                    error.classList.add('hidden');
+                    return true;
+                },
+                serviceType: () => {
+                    const error = serviceTypeSelect.nextElementSibling;
+                    if (serviceTypeSelect.value === '') {
+                        serviceTypeSelect.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    serviceTypeSelect.classList.remove('error');
+                    error.classList.add('hidden');
+                    return true;
+                },
+                bookingDate: () => {
+                    const error = bookingDateInput.nextElementSibling;
+                    if (bookingDateInput.value === '') {
+                        bookingDateInput.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    
+                    const selectedDate = new Date(bookingDateInput.value);
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    
+                    if (selectedDate < today) {
+                        error.textContent = '请选择今天或未来的日期';
+                        bookingDateInput.classList.add('error');
+                        error.classList.remove('hidden');
+                        return false;
+                    }
+                    
+                    error.textContent = '请选择预约日期';
+                    bookingDateInput.classList.remove('error');
+                    error.classList.add('hidden');
+                    return true;
+                }
+            };
+            
+            // 事件委托处理blur事件
+            bookingForm.addEventListener('blur', function(e) {
+                const field = e.target.id;
+                if (validators[field]) {
+                    validators[field]();
+                }
+            }, true);
+            
+            // 表单提交处理
+            bookingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                debugLog.innerHTML = ''; // 清空之前的日志
+                
+                const isValid = Object.values(validators).every(validate => validate());
+                
+                if (isValid) {
+                    const bookingId = 'BOOK-' + Date.now().toString().slice(-6) + 
+                                     Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+                    
+                    const cleanedPhone = phoneInput.value
+                        .replace(/^\+86/, '')
+                        .replace(/[\s\-]/g, '')
+                        .replace(/[\s\-]/g, '')
+                        .trim();
+                    
+                    const formData = {
+                        id: bookingId,
+                        name: nameInput.value.trim(),
+                        phone: cleanedPhone,
+                        email: emailInput.value.trim() || '未提供',
+                        serviceType: serviceTypeSelect.options[serviceTypeSelect.selectedIndex].text,
+                        bookingDate: bookingDateInput.value,
+                        message: document.getElementById('message').value.trim() || '无',
+                        submitTime: new Date().toLocaleString()
+                    };
+                    
+                    // 发送通知并显示结果
+                    sendToServerChan(formData)
+                        .then(success => {
+                            if (window.Swal) {
+                                Swal.fire({
+                                    title: '预约提交成功！',
+                                    html: `
+                                        <p>您的预约编号：<strong>${formData.id}</strong></p>
+                                        <p class="mt-2">我们会尽快与您联系确认详情</p>
+                                        <p class="mt-2 text-sm text-gray-500">提交时间：${formData.submitTime}</p>
+                                    `,
+                                    icon: 'success',
+                                    confirmButtonText: '完成'
+                                }).then(() => {
+                                    bookingForm.reset();
+                                });
+                            } else {
+                                alert(`预约提交成功！您的预约编号：${formData.id}`);
+                                bookingForm.reset();
+                            }
+                        });
+                }
+            });
+            
+            // 修正的Server酱通知函数（34位SendKey验证）
+            function sendToServerChan(data) {
+                return new Promise(resolve => {
+                    // 请替换为您自己的SendKey（34位，以SCT开头）
+                    const sendKey = 'SCT293076TA8S17eo0A6Y2VFJi0PSoWxwW';
+                    
+                    // 验证SendKey格式（修正为34位，以SCT开头）
+                    if (!sendKey || sendKey.length !== 34 || !sendKeyRegex.test(sendKey)) {
+                        logDebug(`错误：无效的SendKey格式（应为34位，以SCT开头），当前值：${sendKey}`);
+                        logDebug("提示：请从https://sct.ftqq.com/获取正确的SendKey（新版）");
+                        resolve(false);
+                        return;
+                    }
+                    
+                    // 构建通知内容
+                    const title = `新预约通知 - ${data.id}`;
+                    let desp = `
+预约编号：${data.id}
+客户姓名：${data.name}
+联系电话：${data.phone}
+电子邮箱：${data.email}
+服务类型：${data.serviceType}
+预约日期：${data.bookingDate}
+提交时间：${data.submitTime}
+备注信息：${data.message}
+                    `.trim().replace(/\n/g, '<br>');
+                    
+                    const url = `https://sc.ftqq.com/${sendKey}.send`;
+                    const params = `title=${encodeURIComponent(title)}&desp=${encodeURIComponent(desp)}`;
+                    
+                    logDebug(`准备发送通知到：${url}`);
+                    logDebug(`发送参数：${params}`);
+                    
+                    // 超时控制
+                    const timeoutPromise = new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error('请求超时（超过5秒）')), 5000)
+                    );
+                    
+                    Promise.race([
+                        fetch(url, {
+                            method: 'POST',
+                            headers: { 
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                                'Accept': 'application/json'
+                            },
+                            body: params
+                        }),
+                        timeoutPromise
+                    ])
+                    .then(response => {
+                        if (!response) {
+                            throw new Error('无响应');
+                        }
+                        
+                        logDebug(`服务器响应状态：${response.status} ${response.statusText}`);
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP错误：${response.status}`);
+                        }
+                        
+                        return response.json();
+                    })
+                    .then(result => {
+                        logDebug(`服务器返回数据：${JSON.stringify(result)}`);
+                        
+                        if (result.code === 0) {
+                            logDebug('通知发送成功！');
+                            resolve(true);
+                        } else {
+                            logDebug(`通知发送失败：${result.message || '未知错误'}`);
+                            logDebug('常见原因：SendKey错误、消息内容违规、API限制');
+                            resolve(false);
+                        }
+                    })
+                    .catch(error => {
+                        logDebug(`请求失败：${error.message}`);
+                        logDebug('可能原因：网络问题、浏览器拦截、服务器维护');
+                        resolve(false);
+                    });
+                });
+            }
+            
+            // 设置最小日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            bookingDateInput.min = today;
+        });
+    </script>
+</body>
+</html>
+
+    <!-- 图片查看器 -->
+    <div id="imageViewer" class="image-viewer">
+        <div class="image-viewer-content">
+            <span class="image-viewer-close" onclick="closeImageViewer()">×</span>
+            <img id="viewerImage" src="" alt="大图预览">
+            <div class="image-viewer-nav">
+                <button onclick="prevImage()"><i class="fa fa-chevron-left"></i></button>
+                <button onclick="nextImage()"><i class="fa fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('navbar-scrolled');
+                navbar.classList.add('py-2');
+                navbar.classList.remove('py-4');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+        
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 服务筛选功能
+        const serviceFilters = document.querySelectorAll('.service-filter');
+        const serviceCards = document.querySelectorAll('.service-card');
+        
+        serviceFilters.forEach(filter => {
+            filter.addEventListener('click', function() {
+                // 更新活跃状态
+                serviceFilters.forEach(f => {
+                    f.classList.remove('active', 'bg-primary', 'text-white');
+                    f.classList.add('bg-neutral', 'hover:bg-primary/10');
+                });
+                this.classList.add('active', 'bg-primary', 'text-white');
+                this.classList.remove('bg-neutral', 'hover:bg-primary/10');
+                
+                const filterValue = this.getAttribute('data-filter');
+                
+                // 筛选服务卡片
+                serviceCards.forEach(card => {
+                    if (filterValue === 'all' || card.getAttribute('data-service-type') === filterValue) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 作品筛选功能
+        const galleryFilters = document.querySelectorAll('.gallery-filter');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        
+        galleryFilters.forEach(filter => {
+            filter.addEventListener('click', function() {
+                // 更新活跃状态
+                galleryFilters.forEach(f => {
+                    f.classList.remove('active', 'bg-primary', 'text-white');
+                    f.classList.add('bg-neutral', 'hover:bg-primary/10');
+                });
+                this.classList.add('active', 'bg-primary', 'text-white');
+                this.classList.remove('bg-neutral', 'hover:bg-primary/10');
+                
+                const filterValue = this.getAttribute('data-filter');
+                
+                // 筛选作品
+                galleryItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 图片查看器功能
+        const imageViewer = document.getElementById('imageViewer');
+        const viewerImage = document.getElementById('viewerImage');
+        let currentImageIndex = 0;
+        const galleryImages = [];
+        
+        // 收集所有可查看的图片
+        document.querySelectorAll('.img-hover-zoom img').forEach((img, index) => {
+            galleryImages.push({
+                src: img.src.replace(/\/\d+\/\d+/, '/1200/800'), // 替换尺寸为大图
+                alt: img.alt
+            });
+        });
+        
+        function openImageViewer(src, alt) {
+            // 找到当前图片索引
+            currentImageIndex = galleryImages.findIndex(img => img.src.includes(src.split('/').pop()));
+            if (currentImageIndex === -1) {
+                // 如果找不到，添加到数组
+                galleryImages.push({ src, alt });
+                currentImageIndex = galleryImages.length - 1;
+            }
+            
+            viewerImage.src = galleryImages[currentImageIndex].src;
+            viewerImage.alt = galleryImages[currentImageIndex].alt;
+            imageViewer.classList.add('active');
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+        
+        function closeImageViewer() {
+            imageViewer.classList.remove('active');
+            document.body.style.overflow = ''; // 恢复滚动
+        }
+        
+        function prevImage() {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            viewerImage.src = galleryImages[currentImageIndex].src;
+            viewerImage.alt = galleryImages[currentImageIndex].alt;
+        }
+        
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            viewerImage.src = galleryImages[currentImageIndex].src;
+            viewerImage.alt = galleryImages[currentImageIndex].alt;
+        }
+        
+        // 点击查看器外部关闭
+        imageViewer.addEventListener('click', function(e) {
+            if (e.target === imageViewer) {
+                closeImageViewer();
+            }
+        });
+        
+        // 键盘导航
+        document.addEventListener('keydown', function(e) {
+            if (imageViewer.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeImageViewer();
+                } else if (e.key === 'ArrowLeft') {
+                    prevImage();
+                } else if (e.key === 'ArrowRight') {
+                    nextImage();
+                }
+            }
+        });
+
+        // 客户评价轮播功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const track = document.querySelector('.testimonial-track');
+            const slides = document.querySelectorAll('.testimonial-slide');
+            const dots = document.querySelectorAll('.carousel-dot');
+            const prevBtn = document.querySelector('.carousel-prev');
+            const nextBtn = document.querySelector('.carousel-next');
+            const autoplayToggle = document.getElementById('autoplayToggle');
+            const autoplayIcon = document.getElementById('autoplayIcon');
+            const autoplayText = document.getElementById('autoplayText');
+            
+            let currentIndex = 0;
+            let slideWidth = 100; // 百分比
+            let slidesToShow = 1;
+            let autoplayInterval;
+            let isAutoplay = true;
+            
+            // 根据屏幕尺寸调整显示的评价数量
+            function updateSlidesToShow() {
+                if (window.innerWidth >= 1024) {
+                    slidesToShow = 3;
+                } else if (window.innerWidth >= 768) {
+                    slidesToShow = 2;
+                } else {
+                    slidesToShow = 1;
+                }
+                slideWidth = 100 / slidesToShow;
+                slides.forEach(slide => {
+                    slide.style.minWidth = `${slideWidth}%`;
+                });
+                updateSlidePosition();
+            }
+            
+            // 更新轮播位置
+            function updateSlidePosition() {
+                const maxIndex = slides.length - slidesToShow;
+                currentIndex = Math.min(currentIndex, maxIndex);
+                track.style.transform = `translateX(-${currentIndex * slideWidth}%)`;
+                
+                // 更新指示器
+                dots.forEach((dot, index) => {
+                    if (index === Math.floor(currentIndex / slidesToShow)) {
+                        dot.classList.add('active');
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            }
+            
+            // 下一张
+            function nextSlide() {
+                const maxIndex = slides.length - slidesToShow;
+                currentIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
+                updateSlidePosition();
+            }
+            
+            // 上一张
+            function prevSlide() {
+                const maxIndex = slides.length - slidesToShow;
+                currentIndex = currentIndex <= 0 ? maxIndex : currentIndex - 1;
+                updateSlidePosition();
+            }
+            
+            // 跳转到指定幻灯片
+            function goToSlide(index) {
+                currentIndex = index * slidesToShow;
+                updateSlidePosition();
+            }
+            
+            // 自动播放
+            function startAutoplay() {
+                if (autoplayInterval) clearInterval(autoplayInterval);
+                autoplayInterval = setInterval(nextSlide, 5000);
+                isAutoplay = true;
+                autoplayIcon.classList.remove('fa-pause');
+                autoplayIcon.classList.add('fa-play');
+                autoplayText.textContent = '自动播放';
+            }
+            
+            // 停止自动播放
+            function stopAutoplay() {
+                if (autoplayInterval) clearInterval(autoplayInterval);
+                isAutoplay = false;
+                autoplayIcon.classList.remove('fa-play');
+                autoplayIcon.classList.add('fa-pause');
+                autoplayText.textContent = '暂停播放';
+            }
+            
+            // 切换自动播放状态（虽然按钮已隐藏，但保留功能确保自动播放正常）
+            autoplayToggle.addEventListener('click', function() {
+                if (isAutoplay) {
+                    stopAutoplay();
+                } else {
+                    startAutoplay();
+                }
+            });
+            
+            // 事件监听
+            nextBtn.addEventListener('click', function() {
+                stopAutoplay();
+                nextSlide();
+                startAutoplay();
+            });
+            
+            prevBtn.addEventListener('click', function() {
+                stopAutoplay();
+                prevSlide();
+                startAutoplay();
+            });
+            
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', function() {
+                    stopAutoplay();
+                    goToSlide(index);
+                    startAutoplay();
+                });
+            });
+            
+            // 窗口大小变化时重新计算
+            window.addEventListener('resize', updateSlidesToShow);
+            
+            // 初始化
+            updateSlidesToShow();
+            startAutoplay();
+            
+            // 鼠标悬停时暂停自动播放
+            const carousel = document.querySelector('.testimonial-carousel');
+            carousel.addEventListener('mouseenter', stopAutoplay);
+            carousel.addEventListener('mouseleave', function() {
+                if (isAutoplay) {
+                    startAutoplay();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
